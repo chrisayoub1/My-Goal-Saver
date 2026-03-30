@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Goal Tracker | Savings Calculator | FikraGO</title>
+    
+    <!-- SEO Meta Tags (Hidden from UI but visible to Google) -->
+    <meta name="description" content="Free online savings goal tracker and product price calculator. Track your progress toward buying products, gadgets, and dreams with FikraGO.">
+    <meta name="keywords" content="savings tracker, goal calculator, money saver, budget tool, FikraGO, product savings, financial goal, piggy bank app, savings progress circle">
+    <meta name="author" content="FikraGO">
+    <link rel="canonical" href="https://www.fikrago.com/" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        #displayImage {
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            transition: transform 0.1s active;
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        /* Hidden SEO Content for Google Recommendations */
+        .seo-hidden {
+            display: none;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Hidden SEO Text Block (Google Search Optimization) -->
+    <div class="seo-hidden">
+        <h1>Savings Goal Tracker Tool by FikraGO</h1>
+        <p>This financial tool helps users save money for specific products. Use our interactive circular progress bar to see how close you are to your 100% goal. Optimized for mobile and desktop tracking. Best way to save for iPhone, Laptop, or travel goals.</p>
+        <h2>Keywords: Save Money, Goal Tracker, Finance Tool, FikraGO Apps</h2>
+    </div>
+
+    <div class="max-w-md w-full space-y-6">
+        <!-- Main Application Container -->
+        <div id="mainApp">
+            <!-- Header -->
+            <header class="text-center space-y-1 mb-6">
+                <h1 class="text-3xl font-extrabold text-gray-800">My Goal Saver</h1>
+                <p class="text-gray-500 text-sm">Track your path to the things you want</p>
+            </header>
+
+            <!-- Goal Configuration -->
+            <div id="setupView" class="glass-card p-6 space-y-4">
+                <h2 class="text-xl font-bold text-gray-700 text-center">Set New Goal</h2>
+                
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-gray-600">Name of the Goal</label>
+                    <input type="text" id="goalNameInput" placeholder="e.g. MacBook Pro, iPhone..." class="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-gray-600">Total Cost ($)</label>
+                    <input type="number" id="goalCostInput" placeholder="0.00" class="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-gray-600">Image of the Goal</label>
+                    <input type="file" id="imageInput" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                </div>
+
+                <button onclick="saveGoalSettings()" class="w-full btn-primary text-white font-bold py-4 rounded-xl shadow-lg mt-2">
+                    Start Saving Now
+                </button>
+            </div>
+
+            <!-- Progress Tracker -->
+            <div id="trackerView" class="hidden glass-card p-6 space-y-6 text-center">
+                <img id="displayImage" src="" alt="Goal" class="w-full mb-4 hidden">
+                
+                <h2 id="displayName" class="text-2xl font-bold text-gray-800 uppercase tracking-tight"></h2>
+
+                <!-- Circle Progress -->
+                <div class="relative flex items-center justify-center">
+                    <svg class="w-48 h-48">
+                        <circle class="text-gray-100" stroke-width="12" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96"/>
+                        <circle id="progressCircle" class="text-green-500 progress-ring__circle" stroke-width="12" stroke-linecap="round" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="percentText" class="text-4xl font-black text-gray-800">0%</span>
+                        <span class="text-xs text-gray-400 font-bold uppercase">Complete</span>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-green-50 p-3 rounded-2xl">
+                        <p class="text-xs text-green-600 font-bold">SAVED</p>
+                        <p id="savedAmount" class="text-xl font-bold text-green-700">$0</p>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-2xl">
+                        <p class="text-xs text-blue-600 font-bold">REMAINING</p>
+                        <p id="leftAmount" class="text-xl font-bold text-blue-700">$0</p>
+                    </div>
+                </div>
+
+                <!-- Add Money -->
+                <div class="pt-4 space-y-3">
+                    <input type="number" id="addMoneyInput" placeholder="Amount to add..." class="w-full p-4 rounded-2xl border-2 border-green-100 focus:border-green-500 outline-none text-center text-lg font-bold">
+                    <button onclick="addMoney()" class="w-full btn-primary text-white font-bold py-4 rounded-2xl shadow-md">
+                        + Add Money
+                    </button>
+                    <button onclick="resetGoal()" class="text-xs text-gray-400 hover:text-red-500 underline">Reset / Change Goal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Page (Hidden by default) -->
+        <div id="privacyPage" class="hidden glass-card p-6 space-y-4">
+            <button onclick="togglePage('app')" class="text-blue-500 font-bold flex items-center gap-2 mb-2">
+                ← Back to Tracker
+            </button>
+            <h2 class="text-2xl font-bold text-gray-800">Privacy Policy</h2>
+            <div class="text-gray-600 text-sm space-y-3 leading-relaxed">
+                <p>At <strong>FikraGO</strong>, your privacy is our priority. This tool works locally on your device.</p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Data Storage:</strong> All data (goal name, cost, savings, and images) is stored only in your browser's LocalStorage. We do not upload your data to any server.</li>
+                    <li><strong>Images:</strong> Your uploaded product images remain on your phone or computer.</li>
+                    <li><strong>No Tracking:</strong> We do not use cookies or track your financial behavior.</li>
+                    <li><strong>External Links:</strong> If you click on FikraGO or PayPal links, you will be redirected to those respective sites which have their own policies.</li>
+                </ul>
+                <p class="font-bold">By using this tool, you agree to store data locally on your device.</p>
+            </div>
+        </div>
+
+        <!-- Footer / Donation -->
+        <footer class="text-center space-y-4 pt-4">
+            <div class="text-gray-400 text-xs flex flex-col gap-2">
+                <span>Powered by <a href="https://www.fikrago.com/" target="_blank" class="text-blue-400 font-bold hover:underline">www.fikrago.com</a></span>
+                <button onclick="togglePage('privacy')" class="underline hover:text-gray-600">Privacy Policy</button>
+            </div>
+            <a href="https://paypal.me/websiteMA" target="_blank" class="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full text-sm font-bold shadow-sm hover:bg-yellow-300 transition-colors">
+                ☕ Donation: paypal.me/websiteMA
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        let goalData = {
+            name: '',
+            total: 0,
+            saved: 0,
+            image: ''
+        };
+
+        const circle = document.getElementById('progressCircle');
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+
+        // Initialize App
+        window.onload = () => {
+            const savedData = localStorage.getItem('my_savings_goal');
+            if (savedData) {
+                goalData = JSON.parse(savedData);
+                showTracker();
+            }
+        };
+
+        function togglePage(page) {
+            if (page === 'privacy') {
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('privacyPage').classList.remove('hidden');
+                window.scrollTo(0,0);
+            } else {
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('privacyPage').classList.add('hidden');
+            }
+        }
+
+        function saveGoalSettings() {
+            const name = document.getElementById('goalNameInput').value;
+            const cost = parseFloat(document.getElementById('goalCostInput').value);
+            const imageFile = document.getElementById('imageInput').files[0];
+
+            if (!name || isNaN(cost) || cost <= 0) {
+                alert("Please enter a valid goal name and total cost.");
+                return;
+            }
+
+            goalData.name = name;
+            goalData.total = cost;
+            goalData.saved = 0;
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    goalData.image = e.target.result;
+                    finalizeSetup();
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                goalData.image = '';
+                finalizeSetup();
+            }
+        }
+
+        function finalizeSetup() {
+            localStorage.setItem('my_savings_goal', JSON.stringify(goalData));
+            showTracker();
+        }
+
+        function showTracker() {
+            document.getElementById('setupView').classList.add('hidden');
+            document.getElementById('trackerView').classList.remove('hidden');
+            
+            document.getElementById('displayName').textContent = goalData.name;
+            if (goalData.image) {
+                const img = document.getElementById('displayImage');
+                img.src = goalData.image;
+                img.classList.remove('hidden');
+            }
+            updateUI();
+        }
+
+        function addMoney() {
+            const amount = parseFloat(document.getElementById('addMoneyInput').value);
+            if (isNaN(amount) || amount <= 0) return;
+
+            goalData.saved += amount;
+            localStorage.setItem('my_savings_goal', JSON.stringify(goalData));
+            updateUI();
+            
+            document.getElementById('addMoneyInput').value = '';
+
+            if (goalData.saved >= goalData.total) {
+                alert("CONGRATULATIONS! You reached your goal for " + goalData.name + "!");
+            }
+        }
+
+        function updateUI() {
+            const percent = Math.min((goalData.saved / goalData.total) * 100, 100);
+            const offset = circumference - (percent / 100) * circumference;
+            
+            circle.style.strokeDashoffset = offset;
+            document.getElementById('percentText').textContent = Math.floor(percent) + '%';
+            document.getElementById('savedAmount').textContent = '$' + goalData.saved.toLocaleString();
+            document.getElementById('leftAmount').textContent = '$' + Math.max(0, goalData.total - goalData.saved).toLocaleString();
+        }
+
+        function resetGoal() {
+            if (confirm("Are you sure? This will delete your current goal and progress.")) {
+                localStorage.removeItem('my_savings_goal');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
